@@ -21,6 +21,7 @@ import { replay } from "./commands/replay.ts";
 import { pull } from "./commands/pull.ts";
 import { tag } from "./commands/tag.ts";
 import { Runner } from "./backend.ts";
+import { defaultRunner } from "./lib/getCreateDeploymentParams.ts";
 import type z from "zod";
 import { archive } from "./commands/archive.ts";
 import { unarchive } from "./commands/unarchive.ts";
@@ -92,7 +93,7 @@ const cmd = new Command()
   .option(
     "-r, --runner <runner:runner>",
     "Choose the runner for this deployment (sprite or cloudrun).",
-    { default: "sprite" },
+    { default: defaultRunner },
   )
   .option("--tag <tag:string>", "Add tags to the glue (repeatable)", { collect: true })
   .option(

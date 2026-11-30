@@ -5,6 +5,8 @@ import type { CreateDeploymentParams, DeploymentAsset, Runner } from "../backend
 import { findDenoConfigPaths } from "./denoConfig.ts";
 import { parseImports } from "./parseImports.ts";
 
+export const defaultRunner = "cloudrun";
+
 /**
  * This function takes a path to a JS/TS file and returns a
  * {@link CreateDeploymentParams} object with that file as the entry point and
@@ -18,7 +20,7 @@ import { parseImports } from "./parseImports.ts";
  */
 export async function getCreateDeploymentParams(
   file: string,
-  runner: Runner = "deno-v2",
+  runner: Runner = defaultRunner,
 ): Promise<CreateDeploymentParams> {
   const fileDir = path.dirname(file);
   let entryPointUrl = path.relative(fileDir, file);
