@@ -14,6 +14,16 @@ export function describeWorkspace(workspace: WorkspaceRef): string {
     : `${workspace.name} (${workspace.id})`;
 }
 
+export function describeWorkspaceWithExistingGlue(
+  workspace: WorkspaceRef,
+  existingGlueName?: string,
+): string {
+  const base = describeWorkspace(workspace);
+  return existingGlueName
+    ? `${base} — already has a glue named ${JSON.stringify(existingGlueName)}`
+    : base;
+}
+
 /**
  * Formats a glue's workspace for display, given the user's workspaces.
  */

@@ -10,10 +10,15 @@ import {
 import { GLUE_API_SERVER } from "../common.ts";
 import { kv } from "../db.ts";
 import { runStep } from "../ui/utils.ts";
-import { describeWorkspace, type WorkspaceRef } from "./workspaceChoice.ts";
+import {
+  describeWorkspace,
+  describeWorkspaceWithExistingGlue,
+  type WorkspaceRef,
+} from "./workspaceChoice.ts";
 
 export {
   describeWorkspace,
+  describeWorkspaceWithExistingGlue,
   referencedWorkspaces,
   workspaceNameForGlue,
   type WorkspaceRef,
@@ -61,6 +66,8 @@ export async function pickWorkspace(
     candidates?: (mine: WorkspaceDTO[]) => WorkspaceRef[] | Promise<WorkspaceRef[]>;
     /** the error when there are no workspaces to offer */
     noCandidatesMessage?: string;
+    /** formats each workspace option in the chooser; defaults to `describeWorkspace` */
+    formatOption?: (workspace: WorkspaceRef) => string;
   },
 ): Promise<WorkspaceRef> {
   if (options.workspace) {
@@ -76,21 +83,29 @@ export async function pickWorkspace(
   if (candidates.length === 1) {
     return candidates[0];
   }
-  return await askForWorkspace(candidates, `Which workspace do you want to ${config.purpose}?`);
+  return await askForWorkspace(
+    candidates,
+    `Which workspace do you want to ${config.purpose}?`,
+    config.formatOption,
+  );
 }
 
-async function askForWorkspace(options: WorkspaceRef[], message: string): Promise<WorkspaceRef> {
+async function askForWorkspace(
+  options: WorkspaceRef[],
+  message: string,
+  formatOption: (w: WorkspaceRef) => string = describeWorkspace,
+): Promise<WorkspaceRef> {
   if (!Deno.stdin.isTerminal() || !Deno.stdout.isTerminal()) {
     throw new UserFacingError(
       `${message} Pass one with --workspace:\n${
-        options.map((w) => ` - ${describeWorkspace(w)}`).join("\n")
+        options.map((w) => ` - ${formatOption(w)}`).join("\n")
       }`,
     );
   }
   return await Select.prompt({
     message,
     search: true,
-    options: options.map((w) => ({ name: describeWorkspace(w), value: w })),
+    options: options.map((w) => ({ name: formatOption(w), value: w })),
   });
 }
 
@@ -191,7 +206,19 @@ export async function pickWorkspaceForFile(
     return rememberedWorkspace;
   }
 
-  return await pickWorkspace(options, { purpose });
+  let workspacesWithGlue: Set<string> | undefined;
+  if (workspaces.length > 1) {
+    const existingGlues = await getGluesByName(glueName, environment);
+    workspacesWithGlue = new Set(existingGlues.map((g) => g.workspaceId));
+  }
+
+  return await pickWorkspace(options, {
+    purpose,
+    formatOption: workspacesWithGlue
+      ? (w) =>
+        describeWorkspaceWithExistingGlue(w, workspacesWithGlue.has(w.id) ? glueName : undefined)
+      : undefined,
+  });
 }
 
 /**
