@@ -207,7 +207,7 @@ export async function pickWorkspaceForFile(
   }
 
   let workspacesWithGlue: Set<string> | undefined;
-  if (workspaces.length > 1) {
+  if (environment === "deploy" && workspaces.length > 1) {
     const existingGlues = await getGluesByName(glueName, environment);
     workspacesWithGlue = new Set(existingGlues.map((g) => g.workspaceId));
   }
