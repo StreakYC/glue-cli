@@ -43,6 +43,7 @@ import {
   setRoleCmd,
 } from "./commands/workspace.ts";
 import { WORKSPACE_ID_REGEX } from "./lib/workspaces.ts";
+import { validateEmail } from "./lib/validateEmail.ts";
 import { UserFacingError } from "./lib/UserFacingError.ts";
 
 const useColors = !Deno.noColor && Deno.stdout.isTerminal();
@@ -237,6 +238,7 @@ const cmd = new Command()
     "workspace",
     new Command<GlobalOptions>()
       .description("Manage workspaces, which glues, secrets, and shared accounts belong to")
+      .globalType("email", validateEmail)
       .command("list", "List your workspaces")
       .option("-j, --json", "Output in JSON format")
       .action(listWorkspacesCmd)
@@ -244,7 +246,7 @@ const cmd = new Command()
       .arguments("[name:string]")
       .action(createWorkspaceCmd)
       .command("invite", "Invite someone to a workspace by email")
-      .arguments("<email:string>")
+      .arguments("<email:email>")
       .action(inviteCmd)
       .command("members", "List the members and pending invites of a workspace")
       .option("-j, --json", "Output in JSON format")
@@ -253,7 +255,7 @@ const cmd = new Command()
       .arguments("<name:string>")
       .action(renameCmd)
       .command("remove", "Remove a member from a workspace or revoke their invite")
-      .arguments("<email:string>")
+      .arguments("<email:email>")
       .option("-y, --yes", "Don't ask for confirmation")
       .action(removeMemberCmd)
       .command("leave", "Leave a workspace")
@@ -261,7 +263,7 @@ const cmd = new Command()
       .action(leaveCmd)
       .command("set-role", "Make a member an owner, or an owner a member")
       .type("role", new EnumType(["owner", "member"] as const))
-      .arguments("<email:string> <role:role>")
+      .arguments("<email:email> <role:role>")
       .action(setRoleCmd),
   )
   // ACCOUNTS ----------------------------
