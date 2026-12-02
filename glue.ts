@@ -261,9 +261,9 @@ const cmd = new Command()
       .command("leave", "Leave a workspace")
       .option("-y, --yes", "Don't ask for confirmation")
       .action(leaveCmd)
-      .command("set-role", "Make a member an owner, or an owner a member")
+      .command("set-role", "Change the role of a workspace member")
       .type("role", new EnumType(["owner", "member"] as const))
-      .arguments("<email:email> <role:role>")
+      .arguments("<email:email> <role:role>", ["User's email", "New role"])
       .action(setRoleCmd),
   )
   // ACCOUNTS ----------------------------
