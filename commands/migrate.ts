@@ -4,6 +4,8 @@ import { Select } from "@cliffy/prompt/select";
 import { bold, dim } from "@std/fmt/colors";
 import { checkForAuthCredsOtherwiseExit } from "../auth.ts";
 import {
+  type AccountDTO,
+  getAccounts,
   getGlueById,
   type GlueDTO,
   migrateGlue,
@@ -24,7 +26,7 @@ import {
 } from "../lib/workspaces.ts";
 import { runStep } from "../ui/utils.ts";
 import { confirmUnlessYes } from "../lib/confirm.ts";
-import { askUserForGlue } from "./common.ts";
+import { askUserForGlue, displayNameForAccount } from "./common.ts";
 
 export const SECRET_CONFLICT_OPTIONS = ["use-target", "overwrite"] as const;
 
@@ -67,12 +69,15 @@ export async function migrate(options: MigrateOptions, query?: string) {
 
   // Do a dry run first, resolving the expected failures, then show the plan.
   const plan = await resolveMigrationPlan(glue, params);
+  const accountsById = plan.leasedAccountIds.length > 0
+    ? new Map((await runStep("Loading accounts...", () => getAccounts())).map((a) => [a.id, a]))
+    : new Map<string, AccountDTO>();
   console.log(
     `\nMoving ${bold(glue.name)} from ${describeWorkspace(from)} to ${describeWorkspace(to)}${
       params.newName ? ` as ${bold(params.newName)}` : ""
     }.`,
   );
-  printPlan(plan);
+  printPlan(plan, accountsById);
 
   if (!await confirmUnlessYes("Move the glue?", options.yes)) {
     return;
@@ -195,13 +200,15 @@ async function resolveMigrationPlan(
   }
 }
 
-function printPlan(plan: MigrateGlueSuccess) {
+function printPlan(plan: MigrateGlueSuccess, accountsById: ReadonlyMap<string, AccountDTO>) {
   if (plan.leasedAccountIds.length > 0) {
-    console.log(
-      `Your accounts it uses will be leased to the target workspace: ${
-        dim(plan.leasedAccountIds.join(", "))
-      }`,
-    );
+    console.log("Your accounts it uses will be leased to the target workspace:");
+    for (const id of plan.leasedAccountIds) {
+      const account = accountsById.get(id);
+      console.log(
+        account ? ` - ${displayNameForAccount(account)}` : ` - ${dim(id)}`,
+      );
+    }
   }
   const actionDescriptions = {
     copied: "copied",

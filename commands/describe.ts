@@ -7,7 +7,7 @@ import {
   getGluesByName,
   type GlueDTO,
 } from "../backend.ts";
-import { findGlueByName, type WorkspaceOptions } from "../lib/workspaces.ts";
+import { findGlueByName, getMyWorkspaces, type WorkspaceOptions } from "../lib/workspaces.ts";
 import { runStep } from "../ui/utils.ts";
 import { askUserForGlue } from "./common.ts";
 import { checkForAuthCredsOtherwiseExit } from "../auth.ts";
@@ -185,13 +185,16 @@ function createAccountTarget(accountId: string): DescribeTarget {
   return {
     kind: "account",
     load: async () => {
-      const account = await getAccountById(accountId);
+      const [account, workspaces] = await Promise.all([
+        getAccountById(accountId),
+        getMyWorkspaces(),
+      ]);
       if (!account) {
         throw new Error("Couldn't find an account with that id");
       }
       return {
         data: account,
-        toReactElement: () => React.createElement(DescribeAccountUI, { account }),
+        toReactElement: () => React.createElement(DescribeAccountUI, { account, workspaces }),
       };
     },
   };
