@@ -1,6 +1,6 @@
 {
   "name": "@streak-glue/cli",
-  "version": "0.1.135",
+  "version": "0.1.136",
   "license": "MIT",
   "exports": {
     ".": "./glue.ts"
