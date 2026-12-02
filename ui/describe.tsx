@@ -1,4 +1,4 @@
-import type { AccountDTO, DeploymentDTO, ExecutionDTO, GlueDTO } from "../backend.ts";
+import type { AccountDTO, DeploymentDTO, ExecutionDTO, GlueDTO, WorkspaceDTO } from "../backend.ts";
 import React from "react";
 import { Box, Newline, Text } from "ink";
 import { BuildStepStatusRow, CompletedRegistrationList } from "./common.tsx";
@@ -157,9 +157,12 @@ export const DescribeGlueUI = ({ glueAndDeployments }: DescribeGlueUIProps) => {
   );
 };
 
-export type DescribeAccountUIProps = { account: AccountDTO };
+export type DescribeAccountUIProps = { account: AccountDTO; workspaces: WorkspaceDTO[] };
 
-export const DescribeAccountUI = ({ account }: DescribeAccountUIProps) => {
+export const DescribeAccountUI = ({ account, workspaces }: DescribeAccountUIProps) => {
+  const leasedWorkspaces = (account.leasedWorkspaceIds ?? []).map(
+    (id) => workspaces.find((w) => w.id === id) ?? { id },
+  );
   return (
     <>
       <Text>
@@ -171,6 +174,29 @@ export const DescribeAccountUI = ({ account }: DescribeAccountUIProps) => {
       {account.redactedApiKey && <Text>API Key: {account.redactedApiKey}</Text>}
       {account.scopes && account.scopes.length > 0 && (
         <Text>Scopes: {account.scopes.join(", ")}</Text>
+      )}
+      {leasedWorkspaces.length > 0 && (
+        <>
+          <Newline />
+          <Text>Leased to Workspaces:</Text>
+          <Box flexDirection="column" paddingLeft={2}>
+            {leasedWorkspaces.map((workspace) => (
+              <Text key={workspace.id}>
+                {"name" in workspace
+                  ? (
+                    <>
+                      <Text>{workspace.name}</Text>{" "}
+                      <Text color="gray">
+                        ({workspace.id}
+                        {workspace.personal ? ", personal" : ""})
+                      </Text>
+                    </>
+                  )
+                  : <Text color="gray">{workspace.id}</Text>}
+              </Text>
+            ))}
+          </Box>
+        </>
       )}
       {account.liveGlues.length > 0 && (
         <>

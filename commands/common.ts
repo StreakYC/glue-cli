@@ -62,14 +62,14 @@ export async function askUserForAccount(message: string): Promise<AccountDTO | u
     message,
     search: true,
     options: accounts.map((account) => ({
-      name: account.type + " " + displayNameForAccount(account),
+      name: displayNameForAccount(account),
       value: account,
     })),
   });
 }
 
 export function displayNameForAccount(account: AccountDTO) {
-  let retVal = `{${prettyLabels(account.labels)}}`;
+  let retVal = `${account.type} {${prettyLabels(account.labels)}}`;
   if (account.redactedApiKey) {
     retVal += ` (${account.redactedApiKey})`;
   }
