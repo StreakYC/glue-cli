@@ -60,8 +60,7 @@ export const list = async (options: ListOptions) => {
       "Loading glues...",
       () => Promise.all([getGlues(filters), getMyWorkspaces()]),
     );
-    // Only show workspaces when the glues span more than one.
-    const showWorkspace = new Set(glues.map((g) => g.workspaceId)).size > 1;
+    const showWorkspace = workspaces.length > 1;
     new Table()
       .header([
         "Name",
