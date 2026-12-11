@@ -13,7 +13,7 @@ export async function migrateDomainKeys(
     return;
   }
 
-  const entriesToMigrate: Array<{ newKey: Deno.KvKey; value: unknown }> = [];
+  const entriesToMigrate: Deno.KvEntry<unknown>[] = [];
   for await (const entry of kv.list({ prefix: [] })) {
     if (entry.key[0] === "migrations") {
       continue;
@@ -21,15 +21,16 @@ export async function migrateDomainKeys(
     if (!entry.key.includes(fromDomain)) {
       continue;
     }
-    const newKey = entry.key.map((part) => (part === fromDomain ? toDomain : part));
-    entriesToMigrate.push({ newKey, value: entry.value });
+    entriesToMigrate.push(entry);
   }
 
-  for (const { newKey, value } of entriesToMigrate) {
-    // Only copy if the destination key does not already exist so we don't overwrite newer data.
+  for (const entry of entriesToMigrate) {
+    const newKey = entry.key.map((part) => (part === fromDomain ? toDomain : part));
+    // Only copy if the source entry is still intact and the destination key does not already exist.
     await kv.atomic()
+      .check(entry)
       .check({ key: newKey, versionstamp: null })
-      .set(newKey, value)
+      .set(newKey, entry.value)
       .commit();
   }
 
