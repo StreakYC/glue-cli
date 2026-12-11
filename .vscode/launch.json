@@ -21,9 +21,7 @@
       "name": "CLI debug prod",
       "type": "node",
       "cwd": "${workspaceFolder}",
-      "env": {
-        "GLUE_API_SERVER": "https://api.glue.wtf"
-      },
+      "env": {},
       "runtimeExecutable": "deno",
       "runtimeArgs": ["task", "cli:debug"],
       "attachSimplePort": 9229
