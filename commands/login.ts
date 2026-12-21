@@ -31,6 +31,7 @@ export const login = async () => {
     onListen() {
       console.log(`Waiting for login...`);
     },
+    hostname: "127.0.0.1",
     port: 8123,
   }, app.fetch);
 
