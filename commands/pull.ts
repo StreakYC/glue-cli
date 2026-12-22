@@ -19,6 +19,7 @@ import {
 import { checkForAuthCredsOtherwiseExit } from "../auth.ts";
 import { findGlueByName, type WorkspaceOptions } from "../lib/workspaces.ts";
 import { isPrefixId } from "../common.ts";
+import { getPullDirectoryName } from "../lib/pullDirectoryName.ts";
 import { runStep } from "../ui/utils.ts";
 import { askUserForGlue } from "./common.ts";
 
@@ -81,7 +82,7 @@ export const pull = async (options: WorkspaceOptions, query?: string) => {
       throw new Error("Refusing to overwrite existing files when not running in a terminal");
     }
 
-    const newDir = `${glue.name}-${deploymentId}`;
+    const newDir = getPullDirectoryName(glue.name, deploymentId);
     const choice = await Select.prompt<"overwrite" | "newDir" | "cancel">({
       message: "What do you want to do?",
       options: [
